@@ -1,0 +1,26 @@
+# Virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+.env.local
+
+# Databases
+llm_gatewayV9/gateway_v*.db
+code/usage.json
+llm_gatewayV9/logs/
+logs/
+
+# OS files
+.DS_Store
+
+# Package manager locks
+uv.lock
+
+# Agent state and images
+code/state/
+state/

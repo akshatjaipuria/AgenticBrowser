@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgenticBrowser | Next-Gen AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        base: '#0B0D12',
+                        panel: '#13161F',
+                        glass: 'rgba(19, 22, 31, 0.65)',
+                        border: 'rgba(255, 255, 255, 0.08)',
+                        accent: {
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        }
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                        'slide-up': 'slideUp 0.4s ease-out forwards',
+                        'fade-in': 'fadeIn 0.3s ease-out forwards',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: 0, transform: 'translateY(20px)' },
+                            '100%': { opacity: 1, transform: 'translateY(0)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: 0 },
+                            '100%': { opacity: 1 },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0B0D12;
+            color: #e2e8f0;
+            overflow: hidden;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.2); }
+
+        .glass-panel {
+            background: rgba(19, 22, 31, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .input-glow:focus-within {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.15), inset 0 0 0 1px rgba(99, 102, 241, 0.3);
+            border-color: rgba(99, 102, 241, 0.5);
+        }
+
+        .node-card {
+            transition: all 0.2s ease;
+        }
+        .node-card:hover {
+            transform: translateX(4px);
+            background: rgba(255, 255, 255, 0.03);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Abstract Background Elements */
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            z-index: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="flex h-screen relative">
+    <!-- Ambient Background -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div class="bg-orb bg-indigo-600 w-96 h-96 top-[-10%] left-[-10%] animate-blob"></div>
+        <div class="bg-orb bg-purple-600 w-96 h-96 top-[20%] right-[-10%] animate-blob animation-delay-2000"></div>
+        <div class="bg-orb bg-blue-600 w-96 h-96 bottom-[-20%] left-[20%] animate-blob animation-delay-4000"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <aside class="w-80 glass-panel border-r border-white/5 flex flex-col z-10 relative shadow-2xl shrink-0">
+        <div class="p-6 border-b border-white/5 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                <i data-lucide="bot" class="text-white w-6 h-6"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-display font-bold text-white tracking-tight">Agentic<span class="text-indigo-400">Browser</span></h1>
+                <p class="text-[10px] uppercase tracking-widest text-gray-500 font-semibold mt-0.5">Neural Core v9</p>
+            </div>
+        </div>
+        
+        <div class="px-4 pt-4 shrink-0">
+            <button onclick="showLandingPage()" class="w-full bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-xl py-3 flex items-center justify-center gap-2 transition-colors font-display font-semibold shadow-inner shadow-white/5 group">
+                <i data-lucide="plus" class="w-4 h-4 text-indigo-400 group-hover:text-indigo-300 transition-colors"></i>
+                New Directive
+            </button>
+        </div>
+
+        <div class="p-4 flex-1 flex flex-col gap-2 overflow-y-auto" id="sessionsList">
+            <!-- Loading Skeletons -->
+            <div class="animate-pulse flex space-x-4 p-4">
+                <div class="flex-1 space-y-4 py-1">
+                    <div class="h-2 bg-white/10 rounded w-3/4"></div>
+                    <div class="space-y-2">
+                        <div class="h-2 bg-white/10 rounded"></div>
+                        <div class="h-2 bg-white/10 rounded w-5/6"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="p-4 border-t border-white/5 text-xs text-center text-gray-500">
+            System Online • Secure Environment
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-full relative z-10 overflow-hidden">
+        
+        <!-- Dynamic Content Area -->
+        <div class="flex-1 overflow-y-auto p-8 relative" id="mainContent">
+            
+            <!-- Landing Page (Empty State) -->
+            <div id="emptyState" class="absolute inset-0 flex flex-col items-center justify-center text-center animate-fade-in px-4">
+                <div class="w-24 h-24 mb-6 rounded-full bg-white/5 border border-white/10 flex items-center justify-center relative shadow-[0_0_50px_rgba(99,102,241,0.2)]">
+                    <div class="absolute inset-0 rounded-full border border-indigo-500/30 animate-[ping_3s_cubic-bezier(0,0,0.2,1)_infinite] opacity-30"></div>
+                    <i data-lucide="compass" class="w-10 h-10 text-indigo-400 relative z-10"></i>
+                </div>
+                <h2 class="text-4xl md:text-5xl font-display font-bold text-white mb-4 tracking-tight glow-text">What task should the agent perform today?</h2>
+                <p class="text-gray-400 max-w-xl mx-auto text-lg mb-10">
+                    Enter a prompt to dispatch the agent. It will autonomously navigate the web, reason over visual and text telemetry, and distill answers.
+                </p>
+
+                <form id="queryForm" class="w-full max-w-3xl mx-auto flex flex-col sm:flex-row items-center gap-4 relative">
+                    <div class="relative w-full group flex-1">
+                        <div class="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
+                            <i data-lucide="sparkles" class="w-6 h-6 text-indigo-400 group-focus-within:text-indigo-300 transition-colors"></i>
+                        </div>
+                        <input type="text" id="queryInput" placeholder="Enter your directive here..." 
+                            class="w-full bg-black/40 border border-white/10 rounded-2xl pl-16 pr-6 py-5 text-white placeholder-gray-500 text-xl transition-all input-glow outline-none font-sans shadow-inner backdrop-blur-md focus:border-indigo-500/50" required>
+                    </div>
+                    <button type="submit" id="runBtn"
+                        class="bg-white text-black hover:bg-gray-200 font-display font-semibold py-5 px-8 rounded-2xl transition-all shadow-[0_0_20px_rgba(255,255,255,0.1)] hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] flex items-center justify-center gap-2 transform hover:-translate-y-0.5 active:translate-y-0 shrink-0 w-full sm:w-auto">
+                        <span>Initialize</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Session View -->
+            <div id="sessionView" class="hidden max-w-7xl mx-auto space-y-8 pb-12">
+                
+                <!-- Header Stats -->
+                <div class="glass-panel p-6 rounded-2xl border border-white/5 shadow-xl animate-slide-up" style="animation-delay: 0.1s;">
+                    <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-3 mb-2 text-xs font-mono tracking-wider">
+                                <span class="text-gray-400 bg-white/5 px-2 py-1 rounded-md border border-white/5" id="sessionId">SESSION_ID</span>
+                                <span id="sessionStatus" class="px-3 py-1 rounded-full font-bold uppercase flex items-center gap-1.5">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                    STATUS
+                                </span>
+                            </div>
+                            <h2 class="text-2xl md:text-3xl font-display font-bold text-white leading-tight" id="sessionQuery">Query...</h2>
+                        </div>
+                        <div id="stopActionContainer" class="hidden items-center justify-center mt-4 md:mt-0">
+                            <button onclick="stopSession()" class="flex items-center gap-2 px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/30 rounded-xl transition-all shadow-lg shadow-red-500/10 font-medium whitespace-nowrap group">
+                                <i data-lucide="square" class="w-4 h-4 fill-current group-hover:scale-110 transition-transform"></i>
+                                Abort Execution
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Terminal Logs -->
+                <div class="glass-panel p-4 rounded-2xl border border-white/5 shadow-xl animate-slide-up" style="animation-delay: 0.15s;">
+                    <details class="group">
+                        <summary class="flex justify-between items-center font-display font-semibold text-gray-300 cursor-pointer list-none">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="terminal" class="w-4 h-4 text-gray-400"></i>
+                                Live Terminal Logs
+                            </span>
+                            <span class="transition group-open:rotate-180">
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500"></i>
+                            </span>
+                        </summary>
+                        <div class="mt-4 bg-black/60 border border-white/5 rounded-xl p-4 overflow-x-auto max-h-[300px] overflow-y-auto">
+                            <pre id="terminalLogs" class="text-xs font-mono text-gray-300 whitespace-pre-wrap">Awaiting terminal output...</pre>
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Answer Card -->
+                <div id="finalAnswerContainer" class="hidden animate-slide-up" style="animation-delay: 0.2s;">
+                    <div class="glass-panel rounded-2xl border border-indigo-500/30 p-1 relative overflow-hidden shadow-2xl shadow-indigo-500/10">
+                        <div class="absolute inset-0 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 z-0"></div>
+                        <div class="relative z-10 bg-panel/90 rounded-xl p-6 backdrop-blur-sm h-full">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="p-2 bg-indigo-500/20 rounded-lg text-indigo-400">
+                                    <i data-lucide="check-circle" class="w-5 h-5"></i>
+                                </div>
+                                <h3 class="font-display font-semibold text-xl text-white">Synthesized Output</h3>
+                            </div>
+                            <div id="finalAnswer" class="prose prose-invert prose-indigo max-w-none text-gray-300 leading-relaxed font-sans text-lg"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Two Column Layout -->
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-8 animate-slide-up" style="animation-delay: 0.3s;">
+                    
+                    <!-- Left Column: Neural Graph Logs -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display text-lg font-semibold text-white flex items-center gap-2">
+                                <i data-lucide="network" class="w-5 h-5 text-purple-400"></i>
+                                Neural Execution Path
+                            </h3>
+                            <span class="text-xs text-gray-500 font-mono" id="nodeCount">0 Nodes</span>
+                        </div>
+                        
+                        <div class="glass-panel rounded-2xl border border-white/5 overflow-hidden shadow-xl">
+                            <div class="max-h-[600px] overflow-y-auto p-4 space-y-3 relative" id="logsContainer">
+                                <!-- Line connecting nodes -->
+                                <div class="absolute left-[31px] top-6 bottom-6 w-0.5 bg-white/5 z-0"></div>
+                                <!-- Nodes rendered here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Visual Telemetry -->
+                    <div class="lg:col-span-3 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-display text-lg font-semibold text-white flex items-center gap-2">
+                                <i data-lucide="monitor" class="w-5 h-5 text-blue-400"></i>
+                                Visual Telemetry
+                            </h3>
+                            <div class="flex gap-2">
+                                <button class="p-1.5 rounded bg-white/5 hover:bg-white/10 text-gray-400 transition-colors">
+                                    <i data-lucide="maximize-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="glass-panel rounded-2xl border border-white/5 p-4 min-h-[400px] shadow-xl relative group">
+                            <!-- Cool scanning line effect for empty state -->
+                            <div id="noImagesText" class="absolute inset-0 flex flex-col items-center justify-center text-gray-500">
+                                <div class="w-16 h-16 border-2 border-dashed border-gray-600 rounded-xl mb-3 flex items-center justify-center relative overflow-hidden">
+                                    <div class="absolute top-0 left-0 w-full h-[2px] bg-blue-500/50 shadow-[0_0_10px_#3b82f6] animate-[slideUp_2s_infinite]"></div>
+                                    <i data-lucide="image" class="w-6 h-6"></i>
+                                </div>
+                                <p class="font-display text-sm">Awaiting visual context...</p>
+                            </div>
+
+                            <div id="imagesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
+                                <!-- Images go here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Report (Shown on Complete) -->
+                <div id="summaryReportContainer" class="hidden mt-12 animate-fade-in pb-12">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2 bg-purple-500/20 rounded-lg text-purple-400">
+                                <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                            </div>
+                            <h3 class="font-display font-semibold text-2xl text-white">Execution Report</h3>
+                        </div>
+                        <a id="exportBtn" href="#" class="flex items-center gap-2 px-4 py-2 bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 rounded-lg border border-indigo-500/30 transition-colors text-sm font-medium">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            Download Report (.zip)
+                        </a>
+                    </div>
+                    
+                    <div class="glass-panel rounded-2xl border border-white/5 shadow-xl divide-y divide-white/5" id="summaryReportContent">
+                        <!-- JS will populate rows here -->
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        let currentSessionId = null;
+        let pollInterval = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            fetchSessions();
+            setInterval(fetchSessions, 5000); 
+
+            document.getElementById('queryForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const input = document.getElementById('queryInput');
+                const btn = document.getElementById('runBtn');
+                const query = input.value.trim();
+                if (!query) return;
+
+                // UI State Update
+                input.disabled = true;
+                const origHtml = btn.innerHTML;
+                btn.innerHTML = `
+                    <i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>
+                    <span>Booting...</span>
+                `;
+                lucide.createIcons();
+                btn.classList.add('opacity-80', 'cursor-wait');
+                
+                try {
+                    const formData = new FormData();
+                    formData.append('query', query);
+                    
+                    const res = await fetch('/api/run', { method: 'POST', body: formData });
+                    const data = await res.json();
+                    input.value = '';
+                    
+                    fetchSessions();
+                    loadSession(data.session_id);
+                } catch (error) {
+                    console.error('Failed', error);
+                } finally {
+                    input.disabled = false;
+                    btn.innerHTML = origHtml;
+                    lucide.createIcons();
+                    btn.classList.remove('opacity-80', 'cursor-wait');
+                    input.focus();
+                }
+            });
+        });
+
+        async function deleteSession(sid, event) {
+            event.stopPropagation();
+            if (!confirm('Are you sure you want to delete this session?')) return;
+            
+            try {
+                await fetch('/api/session/' + sid, { method: 'DELETE' });
+                if (currentSessionId === sid) {
+                    currentSessionId = null;
+                    if (pollInterval) clearInterval(pollInterval);
+                    document.getElementById('sessionView').classList.add('hidden');
+                    document.getElementById('emptyState').classList.remove('hidden');
+                }
+                fetchSessions();
+            } catch (e) {
+                console.error("Delete failed", e);
+            }
+        }
+
+        async function stopSession() {
+            if (!currentSessionId) return;
+            if (!confirm('Abort the current execution?')) return;
+            
+            try {
+                await fetch(`/api/stop/${currentSessionId}`, { method: 'POST' });
+                fetchSessions();
+                updateSessionDetails();
+            } catch (e) {
+                console.error("Stop failed", e);
+            }
+        }
+
+        function showLandingPage() {
+            currentSessionId = null;
+            if (pollInterval) clearInterval(pollInterval);
+            document.getElementById('emptyState').classList.remove('hidden');
+            document.getElementById('sessionView').classList.add('hidden');
+            const input = document.getElementById('queryInput');
+            input.value = '';
+            setTimeout(() => input.focus(), 100);
+            
+            document.querySelectorAll('.session-item').forEach(el => {
+                el.classList.remove('bg-white/10', 'border-white/20', 'shadow-[inset_0_0_15px_rgba(255,255,255,0.05)]');
+                el.classList.add('border-transparent', 'hover:bg-white/5');
+            });
+        }
+
+        async function fetchSessions() {
+            try {
+                const res = await fetch('/api/sessions');
+                const data = await res.json();
+                renderSessions(data.sessions);
+            } catch (e) {
+                console.error("Fetch failed", e);
+            }
+        }
+
+        function renderSessions(sessions) {
+            const container = document.getElementById('sessionsList');
+            if (sessions.length === 0) {
+                container.innerHTML = `<div class="text-center text-xs text-gray-500 py-4 font-mono">NO SESSIONS FOUND</div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            
+            sessions.forEach(s => {
+                const isSelected = s.session_id === currentSessionId;
+                const isRunning = s.status === 'running';
+                const isFailed = s.status.startsWith('failed');
+                
+                let statusColor = 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.5)]';
+                if (isRunning) statusColor = 'bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.8)] animate-pulse';
+                if (isFailed) statusColor = 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]';
+
+                const el = document.createElement('div');
+                el.className = `p-3 rounded-xl cursor-pointer transition-all duration-200 border relative overflow-hidden group ${
+                    isSelected 
+                    ? 'bg-white/10 border-white/20 shadow-lg' 
+                    : 'bg-black/20 border-white/5 hover:bg-white/5 hover:border-white/10'
+                }`;
+                el.onclick = () => loadSession(s.session_id);
+                
+                // Highlight bar for selected
+                if (isSelected) {
+                    el.innerHTML += `<div class="absolute left-0 top-0 bottom-0 w-1 bg-indigo-500 shadow-[0_0_10px_#6366f1]"></div>`;
+                }
+
+                el.innerHTML += `
+                    <div class="flex items-center justify-between mb-1.5 pl-1">
+                        <span class="text-[10px] font-mono text-gray-400 group-hover:text-gray-300 transition-colors">${s.session_id}</span>
+                        <div class="flex items-center gap-2">
+                            <button onclick="deleteSession('${s.session_id}', event)" class="opacity-0 group-hover:opacity-100 hover:opacity-100 p-1 rounded hover:bg-red-500/20 text-gray-500 hover:text-red-400 transition-all z-10" title="Delete Session">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <div class="w-1.5 h-1.5 rounded-full ${statusColor}"></div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-gray-200 line-clamp-2 leading-tight font-medium pl-1 group-hover:text-white transition-colors">${s.query || 'Empty directive'}</p>
+                `;
+                container.appendChild(el);
+            });
+            lucide.createIcons();
+        }
+
+        async function loadSession(sid) {
+            if (currentSessionId !== sid) {
+                document.getElementById('logsContainer').innerHTML = '';
+                document.getElementById('imagesContainer').innerHTML = '';
+                document.getElementById('noImagesText').style.display = 'flex';
+                document.getElementById('finalAnswerContainer').classList.add('hidden');
+                document.getElementById('summaryReportContainer').classList.add('hidden');
+            }
+            
+            currentSessionId = sid;
+            document.getElementById('emptyState').classList.add('hidden');
+            document.getElementById('sessionView').classList.remove('hidden');
+            
+            // Trigger entry animations by removing and re-adding class
+            const els = document.querySelectorAll('.animate-slide-up');
+            els.forEach(el => {
+                el.style.animation = 'none';
+                el.offsetHeight; /* trigger reflow */
+                el.style.animation = null; 
+            });
+
+            if (pollInterval) clearInterval(pollInterval);
+            await updateSessionDetails();
+            fetchSessions();
+            
+            pollInterval = setInterval(async () => {
+                const isRunning = await updateSessionDetails();
+                if (!isRunning) clearInterval(pollInterval);
+            }, 1500);
+        }
+
+        // Helper to format JSON blocks
+        function syntaxHighlight(jsonObj) {
+            if (!jsonObj) return '';
+            let str = typeof jsonObj !== 'string' ? JSON.stringify(jsonObj, null, 2) : jsonObj;
+            str = str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return str.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+                let cls = 'text-blue-300'; // string
+                if (/^"/.test(match)) {
+                    if (/:$/.test(match)) {
+                        cls = 'text-purple-300'; // key
+                    } else {
+                        cls = 'text-green-300'; // string value
+                    }
+                } else if (/true|false/.test(match)) {
+                    cls = 'text-yellow-300'; // boolean
+                } else if (/null/.test(match)) {
+                    cls = 'text-gray-400'; // null
+                } else {
+                    cls = 'text-orange-300'; // number
+                }
+                return '<span class="' + cls + '">' + match + '</span>';
+            });
+        }
+
+        function showVision(rawSrc, markedSrc, turnNum, legendB64 = '') {
+            const container = document.getElementById('imagesContainer');
+            const noImgTxt = document.getElementById('noImagesText');
+            
+            noImgTxt.style.display = 'none';
+            let rightColHtml = '';
+            
+            if (legendB64 && rawSrc === markedSrc) {
+                // It's the a11y layer! Show legend instead of identical marked image
+                let legendTxt = decodeURIComponent(escape(atob(legendB64)));
+                // Escape HTML tags to prevent XSS
+                legendTxt = legendTxt.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, '<br/>');
+                rightColHtml = `
+                    <div class="relative group rounded-xl overflow-hidden border border-white/10 shadow-lg bg-black/50 aspect-video flex flex-col">
+                        <div class="px-3 py-1 bg-white/5 text-xs text-indigo-400 font-mono border-b border-white/5 flex items-center justify-between">
+                            <span>ACCESSIBILITY TREE LEGEND</span>
+                            <i data-lucide="list-tree" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <div class="flex-1 w-full p-3 overflow-y-auto font-mono text-[10px] leading-relaxed text-gray-300 whitespace-pre-wrap min-h-0">
+                            ${legendTxt}
+                        </div>
+                    </div>
+                `;
+            } else {
+                rightColHtml = `
+                    <div class="relative group rounded-xl overflow-hidden border border-white/10 shadow-lg bg-black/50 aspect-video flex flex-col">
+                        <div class="px-3 py-1 bg-white/5 text-xs text-gray-400 font-mono border-b border-white/5">SET OF MARKS</div>
+                        <img src="${markedSrc}" class="w-full h-full object-contain p-2">
+                        <a href="${markedSrc}" target="_blank" class="absolute bottom-4 right-4 bg-black/70 hover:bg-black text-white px-3 py-1.5 rounded-lg text-sm transition-colors flex items-center gap-1.5 border border-white/10 opacity-0 group-hover:opacity-100">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> View Full
+                        </a>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="flex flex-col gap-4 w-full h-full col-span-1 md:col-span-2">
+                    <div class="flex justify-between items-center text-sm font-mono text-gray-400 mb-2">
+                        <span>TURN ${turnNum} VISUALS</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
+                        <div class="relative group rounded-xl overflow-hidden border border-white/10 shadow-lg bg-black/50 aspect-video flex flex-col">
+                            <div class="px-3 py-1 bg-white/5 text-xs text-gray-400 font-mono border-b border-white/5">RAW CAPTURE</div>
+                            <img src="${rawSrc}" class="w-full h-full object-contain p-2">
+                            <a href="${rawSrc}" target="_blank" class="absolute bottom-4 right-4 bg-black/70 hover:bg-black text-white px-3 py-1.5 rounded-lg text-sm transition-colors flex items-center gap-1.5 border border-white/10 opacity-0 group-hover:opacity-100">
+                                <i data-lucide="external-link" class="w-3.5 h-3.5"></i> View Full
+                            </a>
+                        </div>
+                        ${rightColHtml}
+                    </div>
+                </div>
+            `;
+            lucide.createIcons({root: container});
+        }
+
+        async function updateSessionDetails() {
+            try {
+                const res = await fetch(`/api/session/${currentSessionId}`);
+                if (!res.ok) return false;
+                const data = await res.json();
+                
+                document.getElementById('sessionQuery').textContent = data.query || 'Untitled Directive';
+                document.getElementById('sessionId').textContent = data.session_id;
+                
+                const statusEl = document.getElementById('sessionStatus');
+                const isRunning = data.status === 'running';
+                const isFailed = data.status.startsWith('failed');
+                
+                let statusClasses = 'px-3 py-1.5 rounded-lg font-bold text-xs tracking-wider flex items-center gap-2 uppercase border backdrop-blur-sm ';
+                if (isRunning) {
+                    statusClasses += 'bg-indigo-500/10 text-indigo-400 border-indigo-500/30';
+                    statusEl.innerHTML = `<i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i> EXECUTING`;
+                } else if (isFailed) {
+                    statusClasses += 'bg-red-500/10 text-red-400 border-red-500/30';
+                    statusEl.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i> CRITICAL FAILURE`;
+                } else {
+                    statusClasses += 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
+                    statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> MISSION ACCOMPLISHED`;
+                }
+                statusEl.className = statusClasses;
+                
+                // Toggle Stop Button
+                const stopContainer = document.getElementById('stopActionContainer');
+                if (isRunning) {
+                    stopContainer.classList.remove('hidden');
+                    stopContainer.classList.add('flex');
+                } else {
+                    stopContainer.classList.add('hidden');
+                    stopContainer.classList.remove('flex');
+                }
+                
+                // Final Answer
+                const faContainer = document.getElementById('finalAnswerContainer');
+                if (data.final_answer) {
+                    faContainer.classList.remove('hidden');
+                    
+                    // Basic markdown parsing for links and bold
+                    let formatted = data.final_answer
+                        .replace(/\n/g, '<br/>')
+                        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>')
+                        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" class="text-indigo-400 hover:text-indigo-300 underline underline-offset-2">$1</a>')
+                        .replace(/`([^`]+)`/g, '<code class="bg-black/30 px-1.5 py-0.5 rounded text-sm text-indigo-300">$1</code>');
+                    
+                    const faEl = document.getElementById('finalAnswer');
+                    if(faEl.innerHTML !== formatted) {
+                        faEl.innerHTML = formatted;
+                        // When final answer appears, scroll main content to top so the user can read it
+                        document.getElementById('mainContent').scrollTo({top: 0, behavior: 'smooth'});
+                    }
+                } else {
+                    faContainer.classList.add('hidden');
+                }
+                
+                // Nodes
+                const logsContainer = document.getElementById('logsContainer');
+                document.getElementById('nodeCount').textContent = `${data.nodes.length} Actions`;
+                
+                // Preserve scroll position if we are at bottom
+                const isAtBottom = logsContainer.scrollHeight - logsContainer.scrollTop <= logsContainer.clientHeight + 50;
+
+                // Smart update: update existing nodes if they are still running, and append new ones
+                if (data.nodes.length === 0) {
+                    const existingNodesCount = logsContainer.querySelectorAll('.node-card').length;
+                    if (existingNodesCount === 0) {
+                        logsContainer.innerHTML = '<div class="text-gray-500 italic pl-12 py-4">Awaiting telemetry...</div>';
+                    }
+                } else {
+                    // Ensure the timeline line exists
+                    if (!logsContainer.querySelector('.timeline-line')) {
+                        const line = document.createElement('div');
+                        line.className = 'timeline-line absolute left-[27px] top-4 bottom-4 w-[2px] bg-white/10 z-0 rounded';
+                        logsContainer.prepend(line);
+                        // Remove the "Awaiting telemetry" text if it's there
+                        const awaiting = logsContainer.querySelector('.text-gray-500');
+                        if (awaiting) awaiting.remove();
+                    }
+                    
+                    let newlyAddedCount = 0;
+                    data.nodes.forEach((node) => {
+                        const isComplete = node.status === 'complete';
+                        const isFailed = node.status === 'failed';
+                        const nodeIdSafe = node.node_id.replace(':', '-');
+                        
+                        let el = document.getElementById(`node-${nodeIdSafe}`);
+                        let isNew = false;
+                        
+                        if (!el) {
+                            el = document.createElement('div');
+                            el.id = `node-${nodeIdSafe}`;
+                            el.className = 'node-card relative z-10 pl-12 pr-2 py-2 animate-fade-in';
+                            logsContainer.appendChild(el);
+                            isNew = true;
+                            newlyAddedCount++;
+                        } else if (el.dataset.status === 'complete' || el.dataset.status === 'failed') {
+                            // Already rendered in a final state, skip to prevent flicker
+                            return;
+                        }
+                        
+                        el.dataset.status = node.status;
+                        
+                        let iconColor = isComplete ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 
+                                        isFailed ? 'bg-red-500/20 text-red-400 border-red-500/30' : 
+                                        'bg-amber-500/20 text-amber-400 border-amber-500/30';
+                        
+                        let iconSvg = isComplete ? 'check' : isFailed ? 'x' : 'loader-2';
+                        let spinClass = (!isComplete && !isFailed) ? 'animate-spin' : '';
+
+                        let contentHtml = '';
+                        if (node.result) {
+                            if (node.skill === 'browser') {
+                                let turnsHtml = '';
+                                if (node.result.output?.actions && node.result.output.actions.length > 0) {
+                                    turnsHtml = `<div class="mt-3 space-y-2">`;
+                                    node.result.output.actions.forEach(act => {
+                                        let actDesc = 'Analyzed page';
+                                        if (act.actions && act.actions.length > 0) {
+                                            actDesc = act.actions.map(a => a.type + (a.mark !== undefined ? ` [mark ${a.mark}]` : '')).join(', ');
+                                        }
+                                        let turnImages = node.vision_turns && node.vision_turns[act.turn] ? node.vision_turns[act.turn] : null;
+                                        
+                                        let visionBtn = '';
+                                        if (turnImages && (turnImages.raw || turnImages.marked)) {
+                                            let markedImg = turnImages.marked || turnImages.raw;
+                                            let rawImg = turnImages.raw || turnImages.marked;
+                                            let legendData = turnImages.legend ? btoa(unescape(encodeURIComponent(turnImages.legend))) : '';
+                                            visionBtn = `
+                                                <button onclick="showVision('${rawImg}', '${markedImg}', ${act.turn}, '${legendData}')" class="ml-auto text-xs bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-300 px-2 py-1 rounded transition-colors flex items-center gap-1 border border-indigo-500/30 shrink-0">
+                                                    <i data-lucide="eye" class="w-3 h-3"></i> View Frame
+                                                </button>
+                                            `;
+                                        }
+
+                                        turnsHtml += `
+                                            <div class="flex items-center gap-2 bg-black/30 p-2 rounded border border-white/5 text-xs text-gray-300 flex-wrap">
+                                                <span class="text-gray-500 font-mono bg-white/5 px-1.5 rounded">T${act.turn}</span>
+                                                <i data-lucide="mouse-pointer-click" class="w-3 h-3 text-gray-400 shrink-0"></i>
+                                                <span class="font-mono">${actDesc}</span>
+                                                <span class="text-gray-500 italic ml-1">➔ ${act.outcome || 'ok'}</span>
+                                                ${visionBtn}
+                                            </div>
+                                        `;
+                                    });
+                                    turnsHtml += `</div>`;
+                                }
+                                const finalUrl = node.result.output?.final_url || node.result.output?.url || 'Unknown URL';
+                                
+                                let escalationHtml = '';
+                                if (node.result.output?.path) {
+                                    const paths = [
+                                        { id: 'extract', name: 'HTML Extraction' },
+                                        { id: 'deterministic', name: 'Selectors' },
+                                        { id: 'a11y', name: 'A11y Tree' },
+                                        { id: 'vision', name: 'Vision SOM' }
+                                    ];
+                                    const currentPathIndex = paths.findIndex(p => p.id === node.result.output.path);
+                                    if (currentPathIndex !== -1) {
+                                        let badges = paths.map((p, i) => {
+                                            if (i < currentPathIndex) {
+                                                return `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-red-500/10 text-red-400 border border-red-500/20 line-through opacity-60 flex items-center gap-1"><i data-lucide="x" class="w-2.5 h-2.5"></i>${p.name}</span>`;
+                                            } else if (i === currentPathIndex) {
+                                                return `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shadow-[0_0_8px_rgba(99,102,241,0.2)] flex items-center gap-1"><i data-lucide="check" class="w-2.5 h-2.5"></i>${p.name}</span>`;
+                                            } else {
+                                                return `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-black/20 text-gray-600 border border-white/5 flex items-center gap-1"><i data-lucide="minus" class="w-2.5 h-2.5"></i>${p.name}</span>`;
+                                            }
+                                        }).join(`<i data-lucide="chevron-right" class="w-3 h-3 text-gray-600 shrink-0"></i>`);
+                                        
+                                        escalationHtml = `
+                                            <div class="mt-3 bg-black/20 rounded border border-white/5 p-2 flex items-center flex-wrap gap-1.5">
+                                                <span class="text-[10px] text-gray-400 font-bold tracking-wider mr-1">CASCADE:</span>
+                                                ${badges}
+                                            </div>
+                                        `;
+                                    }
+                                }
+
+                                contentHtml = `
+                                    <div class="mt-2 bg-black/40 border border-white/5 rounded-lg p-3 text-sm font-sans">
+                                        <div class="flex items-start gap-2">
+                                            <i data-lucide="globe" class="w-4 h-4 text-purple-400 mt-0.5 shrink-0"></i>
+                                            <span class="text-indigo-300 font-mono text-xs break-all">${finalUrl}</span>
+                                        </div>
+                                        ${escalationHtml}
+                                        ${turnsHtml}
+                                    </div>`;
+                            } else if (node.result.output) {
+                                // For planner/distiller, show summary or small json
+                                let preview = '';
+                                if(node.skill === 'planner') preview = node.result.output.plan ? "Generated execution plan" : "Plan generated";
+                                else if(node.skill === 'critic') preview = node.result.output.verdict ? `Verdict: ${node.result.output.verdict}` : "Evaluation complete";
+                                else preview = "Processed payload";
+
+                                contentHtml = `
+                                    <div class="mt-2 text-sm text-gray-400 flex items-center gap-2">
+                                        <i data-lucide="file-json" class="w-4 h-4 text-gray-500"></i>
+                                        <span>${preview}</span>
+                                    </div>
+                                    <details class="mt-1">
+                                        <summary class="text-xs text-indigo-400 cursor-pointer hover:text-indigo-300 font-mono">View Raw Payload</summary>
+                                        <pre class="mt-2 p-3 bg-black/50 rounded-lg text-xs font-mono overflow-x-auto border border-white/5 scrollbar-hide">${syntaxHighlight(node.result.output)}</pre>
+                                    </details>`;
+                            }
+                            if (node.result.error) {
+                                contentHtml += `
+                                    <div class="mt-2 bg-red-500/10 border border-red-500/20 rounded-lg p-3 text-sm text-red-400 flex items-start gap-2">
+                                        <i data-lucide="alert-circle" class="w-4 h-4 mt-0.5 shrink-0"></i>
+                                        <span class="font-mono">${node.result.error}</span>
+                                    </div>`;
+                            }
+                        }
+                        
+                        let skillIcon = 'cpu';
+                        if(node.skill === 'browser') skillIcon = 'layout-template';
+                        if(node.skill === 'planner') skillIcon = 'git-branch';
+                        if(node.skill === 'critic') skillIcon = 'scale';
+                        if(node.skill === 'distiller') skillIcon = 'filter';
+                        if(node.skill === 'formatter') skillIcon = 'file-text';
+
+                        el.innerHTML = `
+                            <!-- Timeline Dot -->
+                            <div class="absolute left-4 top-4 w-6 h-6 rounded-full border flex items-center justify-center ${iconColor} bg-panel z-10 shadow-lg">
+                                <i data-lucide="${iconSvg}" class="w-3.5 h-3.5 ${spinClass}"></i>
+                            </div>
+                            
+                            <!-- Content Box -->
+                            <div class="bg-white/5 border border-white/5 rounded-xl p-3 backdrop-blur-md shadow-sm">
+                                <div class="flex justify-between items-center mb-1">
+                                    <div class="flex items-center gap-2">
+                                        <div class="p-1 rounded bg-white/5 text-gray-400">
+                                            <i data-lucide="${skillIcon}" class="w-3.5 h-3.5"></i>
+                                        </div>
+                                        <span class="font-display font-semibold text-gray-200 capitalize tracking-wide text-sm">${node.skill}</span>
+                                        <span class="font-mono text-[10px] bg-black/30 px-1.5 py-0.5 rounded text-gray-500 border border-white/5">${node.node_id}</span>
+                                    </div>
+                                    <div class="text-[10px] font-mono text-gray-500 flex items-center gap-1.5">
+                                        <span>${node.started_at ? new Date(node.started_at * 1000).toLocaleTimeString() : ''}</span>
+                                        ${(node.result && node.result.elapsed_s != null) ? `<span class="bg-white/5 px-1.5 py-0.5 rounded text-gray-400 border border-white/5">${node.result.elapsed_s.toFixed(1)}s</span>` : ''}
+                                    </div>
+                                </div>
+                                ${contentHtml}
+                            </div>
+                        `;
+                        
+                        // We must call lucide.createIcons only on this element to avoid regenerating all
+                        lucide.createIcons({root: el});
+                    });
+                    
+                    if (newlyAddedCount > 0 || data.nodes.some(n => n.status === 'complete' || n.status === 'failed')) {
+                        if(isAtBottom) logsContainer.scrollTop = logsContainer.scrollHeight;
+                        
+                        // Auto-show latest vision frame if none selected yet for this session update
+                        let latestVisionTurn = null;
+                        data.nodes.forEach(n => {
+                            if (n.skill === 'browser' && n.vision_turns && n.result?.output?.actions) {
+                                n.result.output.actions.forEach(act => {
+                                    if (n.vision_turns[act.turn] && (n.vision_turns[act.turn].raw || n.vision_turns[act.turn].marked)) {
+                                        latestVisionTurn = {
+                                            raw: n.vision_turns[act.turn].raw,
+                                            marked: n.vision_turns[act.turn].marked,
+                                            turn: act.turn
+                                        };
+                                    }
+                                });
+                            }
+                        });
+                        
+                        // Always auto-update to latest when running, or if it's currently empty
+                        const noImg = document.getElementById('noImagesText');
+                        if (latestVisionTurn && (isRunning || noImg.style.display !== 'none')) {
+                            showVision(
+                                latestVisionTurn.raw || latestVisionTurn.marked, 
+                                latestVisionTurn.marked || latestVisionTurn.raw, 
+                                latestVisionTurn.turn
+                            );
+                        }
+                    }
+                }
+                
+                // Terminal Logs
+                const terminalLogsEl = document.getElementById('terminalLogs');
+                if (data.console_log && data.console_log.trim()) {
+                    if (terminalLogsEl.textContent !== data.console_log) {
+                        const isTerminalAtBottom = terminalLogsEl.parentElement.scrollHeight - terminalLogsEl.parentElement.scrollTop <= terminalLogsEl.parentElement.clientHeight + 20;
+                        terminalLogsEl.textContent = data.console_log;
+                        if (isTerminalAtBottom) terminalLogsEl.parentElement.scrollTop = terminalLogsEl.parentElement.scrollHeight;
+                    }
+                } else {
+                    terminalLogsEl.textContent = 'Awaiting terminal output...';
+                }
+                
+                // Summary Report
+                const srContainer = document.getElementById('summaryReportContainer');
+                if (data.status === 'completed' || data.status === 'failed' || data.status.startsWith('failed')) {
+                    srContainer.classList.remove('hidden');
+                    
+                    let plannerDAG = 'Not available';
+                    let browserPath = 'None';
+                    let browserActions = 'None';
+                    let extractedData = 'None';
+                    let totalTime = 0;
+                    
+                    document.getElementById('exportBtn').href = `/api/export/${currentSessionId}`;
+                    
+                    let browserNodes = data.nodes.filter(n => n.skill === 'browser');
+                    let allBrowserActions = [];
+                    let paths = [];
+                    let numFrames = 0;
+                    
+                    browserNodes.forEach((bNode) => {
+                        if (bNode.result?.output?.path) paths.push(bNode.result.output.path);
+                        if (bNode.result?.output?.actions) {
+                            bNode.result.output.actions.forEach(a => {
+                                let acts = a.actions ? a.actions.map(act => act.type).join(', ') : 'Analyzed';
+                                allBrowserActions.push(`<span class="bg-black/30 px-1.5 py-0.5 rounded mr-1 text-gray-400">${bNode.node_id.toUpperCase()} T${a.turn}</span> ${acts}`);
+                            });
+                        }
+                        if (bNode.vision_turns) {
+                            numFrames += Object.keys(bNode.vision_turns).length;
+                        }
+                    });
+                    
+                    browserPath = paths.length > 0 ? [...new Set(paths)].join(', ') : 'Unknown';
+                    browserActions = allBrowserActions.length > 0 ? allBrowserActions.join('<br><div class="h-1.5"></div>') : 'None';
+                    
+                    let executionPath = data.nodes.map(n => `<span class="px-1.5 py-0.5 bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 rounded font-mono text-[10px]">${n.skill}</span>`).join(' <i data-lucide="arrow-right" class="w-3 h-3 text-gray-500"></i> ');
+                    
+                    let distillerNodes = data.nodes.filter(n => n.skill === 'distiller');
+                    if (distillerNodes.length > 0) {
+                        extractedData = `<span class="text-emerald-400 font-medium">${distillerNodes.length} extraction(s) completed</span>`;
+                    }
+                    
+                    data.nodes.forEach(n => {
+                        if (n.result && n.result.elapsed_s) totalTime += n.result.elapsed_s;
+                    });
+                    
+                    let faPreview = 'No final output';
+                    if (data.final_answer) {
+                        faPreview = data.final_answer.replace(/\n/g, '<br/>');
+                    }
+
+                    document.getElementById('summaryReportContent').innerHTML = `
+                        <div class="p-5 grid grid-cols-1 md:grid-cols-4 gap-4 hover:bg-white/5 transition-colors">
+                            <div class="text-sm text-gray-400 font-medium md:col-span-1">1. Original User Goal</div>
+                            <div class="md:col-span-3 text-sm text-gray-200 font-sans italic break-words">"${data.query || 'Unknown'}"</div>
+                        </div>
+                        <div class="p-5 grid grid-cols-1 md:grid-cols-4 gap-4 hover:bg-white/5 transition-colors">
+                            <div class="text-sm text-gray-400 font-medium md:col-span-1 flex items-center h-full">2. Execution Path</div>
+                            <div class="md:col-span-3 text-sm text-gray-200 flex items-center flex-wrap gap-1">${executionPath}</div>
+                        </div>
+                        <div class="p-5 grid grid-cols-1 md:grid-cols-4 gap-4 hover:bg-white/5 transition-colors">
+                            <div class="text-sm text-gray-400 font-medium md:col-span-1">3. Browser Path</div>
+                            <div class="md:col-span-3 text-sm font-mono capitalize text-indigo-400">${browserPath}</div>
+                        </div>
+                        <div class="p-5 grid grid-cols-1 md:grid-cols-4 gap-4 hover:bg-white/5 transition-colors">
+                            <div class="text-sm text-gray-400 font-medium md:col-span-1">4. Browser Actions</div>
+                            <div class="md:col-span-3 text-xs text-gray-300 font-mono leading-relaxed max-h-[200px] overflow-y-auto">${browserActions}</div>
+                        </div>
+                        <div class="p-5 grid grid-cols-1 md:grid-cols-4 gap-4 hover:bg-white/5 transition-colors">
+                            <div class="text-sm text-gray-400 font-medium md:col-span-1">5. Visual Telemetry</div>
+                            <div class="md:col-span-3 text-sm text-gray-200 flex items-center gap-2">
+                                <i data-lucide="image" class="w-4 h-4 text-blue-400"></i>
+                                ${numFrames} frames captured
+                            </div>
+                        </div>
+                        <div class="p-5 grid grid-cols-1 md:grid-cols-4 gap-4 hover:bg-white/5 transition-colors">
+                            <div class="text-sm text-gray-400 font-medium md:col-span-1">6. Extracted Data</div>
+                            <div class="md:col-span-3 text-sm text-gray-200">${extractedData}</div>
+                        </div>
+                        <div class="p-5 grid grid-cols-1 md:grid-cols-4 gap-4 hover:bg-white/5 transition-colors">
+                            <div class="text-sm text-gray-400 font-medium md:col-span-1">7. Final Synthesis</div>
+                            <div class="md:col-span-3 text-sm text-gray-300 prose prose-invert">${faPreview}</div>
+                        </div>
+                        <div class="p-5 grid grid-cols-1 md:grid-cols-4 gap-4 hover:bg-white/5 transition-colors">
+                            <div class="text-sm text-gray-400 font-medium md:col-span-1 flex items-center h-full">8. Turn Count & Duration</div>
+                            <div class="md:col-span-3 text-sm text-gray-200 flex items-center gap-2">
+                                <span class="bg-indigo-500/20 text-indigo-300 px-2 py-1.5 rounded font-mono border border-indigo-500/30 shadow-inner">${data.nodes.length} Actions</span>
+                                <span class="bg-emerald-500/20 text-emerald-400 px-2 py-1.5 rounded font-mono border border-emerald-500/30 shadow-inner">${totalTime.toFixed(1)}s Total Time</span>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    srContainer.classList.add('hidden');
+                }
+                
+                lucide.createIcons();
+                return isRunning;
+            } catch (e) {
+                console.error("Update failed", e);
+                return false;
+            }
+        }
+    </script>
+</body>
+</html>
